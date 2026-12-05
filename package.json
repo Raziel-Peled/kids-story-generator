@@ -1,0 +1,8 @@
+{
+  "name": "kids-story-generator",
+  "version": "1.0.0",
+  "description": "Interactive children's story generator using Netlify Functions and gemini-4-hydrogen",
+  "dependencies": {
+    "@google/genai": "^1.0.0"
+  }
+}
