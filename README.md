@@ -14,4 +14,4 @@ Children can customize their hero, setting, and story length, make branching plo
 - **Child-Safe Structured Output:** Uses Gemini's `responseSchema` (JSON mode) and strict system instructions to ensure age-appropriate, positive, and well-structured Hebrew stories.
 - **Offline Local Library (`localStorage`):** Automatically saves finished illustrated stories in the browser so they can be re-read anytime.
 - **WhatsApp Sharing:** Share the complete story text with family and friends in one tap.
-- **Mobile-First RTL Design:** Responsive Hebrew interface designed for smooth use on smartphones and tablets.
+- **Mobile-First RTL Design:** Responsive Hebrew interface designed for smooth use on smartphones and tablets. 
