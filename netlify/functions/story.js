@@ -37,7 +37,7 @@ exports.handler = async (event) => {
 4. שמור על רצף עלילתי הגיוני בהתבסס על הפרקים הקודמים והבחירה האחרונה של הילד/ה.
 5. אם זהו הפרק האחרון (פרק ${totalChapters} מתוך ${totalChapters}), סגור את העלילה בסוף שמח, מחבק ומרגש, והחזר מערך בחירות ריק ([]).
 6. אם זה לא הפרק האחרון, הצע בדיוק 2 אפשרויות המשך מסקרנות, קצרות וברורות.
-7. עבור השדה imagePrompt, כתוב תיאור ויזואלי קצר באנגלית בלבד (עד 18 מילים) של הסצנה המרכזית בפרק, בסגנון איור ספרי ילדים צבעוני ומתוק, ללא טקסט בתמונה.
+7. עבור השדה sceneMood, בחר מילה אחת מתוך הרשימה הבאה שמתאימה לאווירת הפרק: magic, nature, ocean, space, celebration.
 `.trim();
 
     let userPrompt = `פרטי הסיפור:
@@ -67,27 +67,15 @@ exports.handler = async (event) => {
         responseSchema: {
           type: Type.OBJECT,
           properties: {
-            chapterTitle: {
-              type: Type.STRING,
-              description: "כותרת קצרה ומשמחת לפרק הנוכחי"
-            },
-            storyText: {
-              type: Type.STRING,
-              description: "טקסט הפרק עצמו בעברית ברורה לילדים (3-5 משפטים)"
-            },
-            imagePrompt: {
-              type: Type.STRING,
-              description: "תיאור הסצנה באנגלית עבור מחולל תמונות בסגנון איור ספרי ילדים צבעוני ומתוק"
-            },
+            chapterTitle: { type: Type.STRING },
+            storyText: { type: Type.STRING },
+            sceneMood: { type: Type.STRING },
             choices: {
               type: Type.ARRAY,
-              items: { type: Type.STRING },
-              description: isFinalChapter
-                ? "חייב להיות מערך ריק כי זהו הפרק האחרון"
-                : "מערך של בדיוק 2 אפשרויות המשך קצרות ומעניינות"
+              items: { type: Type.STRING }
             }
           },
-          required: ["chapterTitle", "storyText", "imagePrompt", "choices"]
+          required: ["chapterTitle", "storyText", "sceneMood", "choices"]
         }
       }
     });
