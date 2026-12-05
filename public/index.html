@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מחולל הסיפורים הקסום ✨</title>
+  <style>
+    :root {
+      --bg: #fdf8ff;
+      --card: #ffffff;
+      --primary: #7c3aed;
+      --primary-hover: #6d28d9;
+      --secondary: #ec4899;
+      --accent: #f59e0b;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: linear-gradient(135deg, #f3e8ff 0%, #fce7f3 50%, #fef3c7 100%);
+      min-height: 100vh;
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.9rem;
+      color: var(--primary);
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 10px 25px rgba(124, 58, 237, 0.08);
+      margin-bottom: 20px;
+      border: 1px solid rgba(124, 58, 237, 0.12);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+      font-size: 1rem;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .chips-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .chip {
+      padding: 12px 10px;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      background: #fafafa;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+      background: #f5f3ff;
+    }
+
+    .chip.active {
+      border-color: var(--primary);
+      background: #ede9fe;
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(124, 58, 237, 0.15);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.3);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.4);
+    }
+
+    .btn-choice {
+      background: #f5f3ff;
+      color: var(--primary);
+      border: 2px solid #ddd6fe;
+      margin-bottom: 10px;
+      text-align: right;
+      justify-content: flex-start;
+      line-height: 1.4;
+    }
+
+    .btn-choice:hover:not(:disabled) {
+      background: #ede9fe;
+      border-color: var(--primary);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: var(--text);
+      margin-top: 8px;
+    }
+
+    .btn-whatsapp {
+      background: #25d366;
+      color: white;
+      margin-top: 8px;
+    }
+
+    .story-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      background: #fef3c7;
+      color: #b45309;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .chapter-title {
+      font-size: 1.4rem;
+      color: var(--primary);
+      margin: 0 0 14px;
+    }
+
+    .illustration-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f5f3ff, #fdf2f8);
+      border: 2px solid #ede9fe;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .illustration-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.4s ease;
+    }
+
+    .illustration-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.95rem;
+      gap: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .story-text {
+      font-size: 1.18rem;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      margin-bottom: 20px;
+      color: #111827;
+    }
+
+    .loader {
+      text-align: center;
+      padding: 24px;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 4px solid #ede9fe;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 10px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .error-box {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .library-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: #fafafa;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .library-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #ede9fe;
+      flex-shrink: 0;
+    }
+
+    .library-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .library-item h4 {
+      margin: 0 0 4px;
+      color: var(--primary);
+    }
+
+    .library-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .library-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-small {
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .full-chapter-block {
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .full-chapter-block:last-child {
+      border-bottom: none;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>✨ מחולל הסיפורים הקסום</h1>
+      <p>יוצרים יחד ספר מאויר חדש בכל פעם</p>
+    </header>
+
+    <div id="errorBox" class="error-box hidden"></div>
+
+    <!-- מסך 1: הגדרות ההרפתקה -->
+    <section id="setupScreen" class="card">
+      <div class="form-group">
+        <label for="childName">שם הילד/ה (רשות - ישולב בסיפור):</label>
+        <input type="text" id="childName" placeholder="למשל: כרם, נועם, איתי..." maxlength="25" />
+      </div>
+
+      <div class="form-group">
+        <label>מי הגיבור/ה של הסיפור?</label>
+        <div class="chips-grid" id="heroChips">
+          <div class="chip active" data-value="נסיכה אמיצה וחכמה">👑 נסיכה אמיצה</div>
+          <div class="chip" data-value="אסטרונאוטית סקרנית">🚀 אסטרונאוטית</div>
+          <div class="chip" data-value="דינוזאור ירוק וחברותי">🦕 דינוזאור חברותי</div>
+          <div class="chip" data-value="חתול קסום שיודע לעוף">🐱 חתול קסום</div>
+        </div>
+        <input type="text" id="customHero" placeholder="או כתבו גיבור אחר משלכם..." style="margin-top: 10px;" maxlength="40" />
+      </div>
+
+      <div class="form-group">
+        <label>איפה מתרחשת ההרפתקה?</label>
+        <div class="chips-grid" id="worldChips">
+          <div class="chip active" data-value="יער הממתקים והעננים">🍭 יער הממתקים</div>
+          <div class="chip" data-value="טירה קסומה בשמיים">🏰 טירה בשמיים</div>
+          <div class="chip" data-value="מעמקי האוקיינוס הנוצץ">🐠 מעמקי הים</div>
+          <div class="chip" data-value="כוכב לכת צבעוני בחלל">🪐 כוכב רחוק</div>
+        </div>
+        <input type="text" id="customWorld" placeholder="או כתבו מקום אחר משלכם..." style="margin-top: 10px;" maxlength="40" />
+      </div>
+
+      <div class="form-group">
+        <label>אורך הסיפור:</label>
+        <div class="chips-grid" id="lengthChips">
+          <div class="chip active" data-value="3">⚡ קצר (3 פרקים)</div>
+          <div class="chip" data-value="5">📖 בינוני (5 פרקים)</div>
+        </div>
+      </div>
+
+      <button id="startBtn" class="btn btn-primary">🪄 התחילו את הסיפור!</button>
+    </section>
+
+    <!-- מסך 2: קריאת הפרק ובחירת המשך -->
+    <section id="storyScreen" class="card hidden">
+      <div class="story-header">
+        <span class="badge" id="chapterBadge">פרק 1 מתוך 3</span>
+      </div>
+
+      <div id="singleChapterView">
+        <h2 class="chapter-title" id="chapterTitle"></h2>
+
+        <div class="illustration-box" id="illustrationBox">
+          <div class="illustration-placeholder" id="imgPlaceholder">
+            <div class="spinner"></div>
+            מצייר את האיור של הפרק... 🎨
+          </div>
+          <img id="chapterImage" alt="איור הפרק" style="opacity: 0;" />
+        </div>
+
+        <div class="story-text" id="storyText"></div>
+      </div>
+
+      <div id="fullStoryView" class="hidden"></div>
+
+      <div id="loader" class="loader hidden">
+        <div class="spinner"></div>
+        כותב ומאייר את הפרק הבא...
+      </div>
+
+      <div id="choicesContainer"></div>
+
+      <div id="endActions" class="hidden">
+        <div style="text-align:center; font-weight:700; color:var(--success); margin: 14px 0; font-size:1.1rem;">
+          🎉 סוף הסיפור! נשמר אוטומטית בספרייה שלכם
+        </div>
+        <button id="shareWhatsappBtn" class="btn btn-whatsapp">📲 שתפו את הסיפור המלא בוואטסאפ</button>
+        <button id="newStoryBtn" class="btn btn-secondary">🔄 צרו סיפור חדש</button>
+      </div>
+    </section>
+
+    <!-- ספריית סיפורים שמורים -->
+    <section id="librarySection" class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0;">📚 הסיפורים השמורים שלנו</h3>
+        <button id="clearLibraryBtn" class="btn-small" style="background:#fee2e2; color:#b91c1c;">נקה הכל</button>
+      </div>
+      <div id="libraryList"></div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "kids_stories_library_v2";
+
+    let state = {
+      childName: "",
+      hero: "נסיכה אמיצה וחכמה",
+      world: "יער הממתקים והעננים",
+      totalChapters: 3,
+      currentChapter: 1,
+      chapters: [],
+      isGenerating: false
+    };
+
+    function buildIllustrationUrl(promptText, seed) {
+      const styledPrompt = `Cute colorful children storybook illustration, warm lighting, friendly characters, whimsical art style, no text, ${promptText}`;
+      return `https://image.pollinations.ai/prompt/${encodeURIComponent(styledPrompt)}?width=800&height=500&seed=${seed}&nologo=true`;
+    }
+
+    function setupChipGroup(containerId, stateKey, customInputId = null) {
+      const container = document.getElementById(containerId);
+      const chips = container.querySelectorAll(".chip");
+      const customInput = customInputId ? document.getElementById(customInputId) : null;
+
+      chips.forEach(chip => {
+        chip.addEventListener("click", () => {
+          chips.forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+          state[stateKey] = stateKey === "totalChapters" ? Number(chip.dataset.value) : chip.dataset.value;
+          if (customInput) customInput.value = "";
+        });
+      });
+
+      if (customInput) {
+        customInput.addEventListener("input", () => {
+          if (customInput.value.trim()) {
+            chips.forEach(c => c.classList.remove("active"));
+            state[stateKey] = customInput.value.trim();
+          }
+        });
+      }
+    }
+
+    setupChipGroup("heroChips", "hero", "customHero");
+    setupChipGroup("worldChips", "world", "customWorld");
+    setupChipGroup("lengthChips", "totalChapters");
+
+    function showError(msg) {
+      const box = document.getElementById("errorBox");
+      if (!msg) {
+        box.classList.add("hidden");
+        box.textContent = "";
+      } else {
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+    }
+
+    async function fetchNextChapter(selectedChoice = "") {
+      if (state.isGenerating) return;
+      state.isGenerating = true;
+      showError("");
+
+      const startBtn = document.getElementById("startBtn");
+      const loader = document.getElementById("loader");
+      const choicesContainer = document.getElementById("choicesContainer");
+
+      startBtn.disabled = true;
+      choicesContainer.innerHTML = "";
+      loader.classList.remove("hidden");
+
+      const storyHistory = state.chapters.map(
+        (ch, idx) => `פרק ${idx + 1} (${ch.chapterTitle}): ${ch.storyText}`
+      );
+
+      try {
+        const response = await fetch("/.netlify/functions/story", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            childName: state.childName,
+            hero: state.hero,
+            world: state.world,
+            totalChapters: state.totalChapters,
+            currentChapter: state.currentChapter,
+            storyHistory,
+            selectedChoice
+          })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || "שגיאה בקבלת הסיפור");
+        }
+
+        const seed = Math.floor(Math.random() * 1000000);
+        const imageUrl = buildIllustrationUrl(data.imagePrompt || state.world, seed);
+
+        state.chapters.push({
+          chapterTitle: data.chapterTitle,
+          storyText: data.storyText,
+          imageUrl
+        });
+
+        renderChapter(data, imageUrl);
+
+        if (state.currentChapter >= state.totalChapters) {
+          saveStoryToLibrary();
+        }
+      } catch (err) {
+        showError(err.message || "אירעה שגיאה. בדקו חיבור לאינטרנט ונסו שוב.");
+      } finally {
+        state.isGenerating = false;
+        startBtn.disabled = false;
+        loader.classList.add("hidden");
+      }
+    }
+
+    function renderChapter(data, imageUrl) {
+      document.getElementById("setupScreen").classList.add("hidden");
+      document.getElementById("storyScreen").classList.remove("hidden");
+      document.getElementById("singleChapterView").classList.remove("hidden");
+      document.getElementById("fullStoryView").classList.add("hidden");
+
+      document.getElementById("chapterBadge").textContent =
+        `פרק ${state.currentChapter} מתוך ${state.totalChapters}`;
+      document.getElementById("chapterTitle").textContent = data.chapterTitle;
+      document.getElementById("storyText").textContent = data.storyText;
+
+      const img = document.getElementById("chapterImage");
+      const placeholder = document.getElementById("imgPlaceholder");
+      img.style.opacity = "0";
+      placeholder.classList.remove("hidden");
+      placeholder.innerHTML = `<div class="spinner"></div>מצייר את האיור של הפרק... 🎨`;
+
+      img.onload = () => {
+        placeholder.classList.add("hidden");
+        img.style.opacity = "1";
+      };
+
+      img.onerror = () => {
+        placeholder.innerHTML = `✨ הרפתקה קסומה בדרך! ✨`;
+      };
+
+      img.src = imageUrl;
+
+      const choicesContainer = document.getElementById("choicesContainer");
+      const endActions = document.getElementById("endActions");
+      choicesContainer.innerHTML = "";
+
+      const isFinal = state.currentChapter >= state.totalChapters || !data.choices || data.choices.length === 0;
+
+      if (isFinal) {
+        endActions.classList.remove("hidden");
+      } else {
+        endActions.classList.add("hidden");
+        const promptLabel = document.createElement("div");
+        promptLabel.style.fontWeight = "700";
+        promptLabel.style.marginBottom = "10px";
+        promptLabel.textContent = "מה יקרה עכשיו? בחרו:";
+        choicesContainer.appendChild(promptLabel);
+
+        data.choices.forEach((choiceText) => {
+          const btn = document.createElement("button");
+          btn.className = "btn btn-choice";
+          btn.textContent = `👈 ${choiceText}`;
+          btn.addEventListener("click", () => {
+            state.currentChapter += 1;
+            fetchNextChapter(choiceText);
+          });
+          choicesContainer.appendChild(btn);
+        });
+      }
+    }
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      state.childName = document.getElementById("childName").value.trim();
+      state.currentChapter = 1;
+      state.chapters = [];
+      fetchNextChapter("");
+    });
+
+    document.getElementById("newStoryBtn").addEventListener("click", () => {
+      document.getElementById("storyScreen").classList.add("hidden");
+      document.getElementById("setupScreen").classList.remove("hidden");
+      showError("");
+    });
+
+    function buildFullStoryText(storyObj) {
+      const header = `✨ *הסיפור של ${storyObj.childName || storyObj.hero}* ✨\n(${storyObj.world})\n\n`;
+      const body = storyObj.chapters
+        .map((ch, i) => `*פרק ${i + 1}: ${ch.chapterTitle}*\n${ch.storyText}`)
+        .join("\n\n");
+      return header + body;
+    }
+
+    document.getElementById("shareWhatsappBtn").addEventListener("click", () => {
+      const fullText = buildFullStoryText(state);
+      const url = `https://wa.me/?text=${encodeURIComponent(fullText)}`;
+      window.open(url, "_blank");
+    });
+
+    function getLibrary() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveStoryToLibrary() {
+      const library = getLibrary();
+      const entry = {
+        id: Date.now(),
+        date: new Date().toLocaleDateString("he-IL"),
+        childName: state.childName,
+        hero: state.hero,
+        world: state.world,
+        chapters: state.chapters
+      };
+      library.unshift(entry);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(library.slice(0, 20)));
+      renderLibrary();
+    }
+
+    function renderLibrary() {
+      const list = document.getElementById("libraryList");
+      const library = getLibrary();
+
+      if (library.length === 0) {
+        list.innerHTML = `<p style="color:var(--muted); margin:0;">עדיין אין סיפורים שמורים. סיימו סיפור והוא יופיע כאן!</p>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      library.forEach((item) => {
+        const div = document.createElement("div");
+        div.className = "library-item";
+
+        const title = item.chapters[0]?.chapterTitle || item.hero;
+        const thumbUrl = item.chapters[0]?.imageUrl || "";
+
+        div.innerHTML = `
+          ${thumbUrl ? `<img class="library-thumb" src="${thumbUrl}" alt="תמונה ממוזערת" />` : ""}
+          <div class="library-info">
+            <h4>📖 ${title}</h4>
+            <div class="library-meta">${item.date} • ${item.hero} • ${item.world}</div>
+            <div class="library-actions">
+              <button class="btn-small" style="background:#ede9fe; color:#6d28d9;" data-action="read">קרא שוב</button>
+              <button class="btn-small" style="background:#dcfce7; color:#15803d;" data-action="wa">וואטסאפ</button>
+            </div>
+          </div>
+        `;
+
+        div.querySelector('[data-action="read"]').addEventListener("click", () => {
+          document.getElementById("setupScreen").classList.add("hidden");
+          document.getElementById("storyScreen").classList.remove("hidden");
+          document.getElementById("singleChapterView").classList.add("hidden");
+
+          const fullView = document.getElementById("fullStoryView");
+          fullView.classList.remove("hidden");
+          fullView.innerHTML = item.chapters
+            .map(
+              (ch, idx) => `
+              <div class="full-chapter-block">
+                <h2 class="chapter-title">פרק ${idx + 1}: ${ch.chapterTitle}</h2>
+                ${
+                  ch.imageUrl
+                    ? `<div class="illustration-box"><img src="${ch.imageUrl}" alt="איור פרק ${idx + 1}" /></div>`
+                    : ""
+                }
+                <div class="story-text">${ch.storyText}</div>
+              </div>
+            `
+            )
+            .join("");
+
+          document.getElementById("chapterBadge").textContent = "ספר מאויר מהספרייה";
+          document.getElementById("choicesContainer").innerHTML = "";
+          document.getElementById("endActions").classList.remove("hidden");
+          state = { ...state, ...item, totalChapters: item.chapters.length, currentChapter: item.chapters.length };
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        div.querySelector('[data-action="wa"]').addEventListener("click", () => {
+          const fullText = buildFullStoryText(item);
+          window.open(`https://wa.me/?text=${encodeURIComponent(fullText)}`, "_blank");
+        });
+
+        list.appendChild(div);
+      });
+    }
+
+    document.getElementById("clearLibraryBtn").addEventListener("click", () => {
+      if (confirm("למחוק את כל הסיפורים השמורים?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        renderLibrary();
+      }
+    });
+
+    renderLibrary();
+  </script>
+</body>
+</html>
