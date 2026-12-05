@@ -201,40 +201,19 @@
     }
 
     .illustration-box {
-      position: relative;
       width: 100%;
-      aspect-ratio: 16 / 10;
+      aspect-ratio: 16 / 9;
       border-radius: 16px;
       overflow: hidden;
-      background: linear-gradient(135deg, #f5f3ff, #fdf2f8);
       border: 2px solid #ede9fe;
       margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.08);
     }
 
-    .illustration-box img {
+    .illustration-box svg {
       width: 100%;
       height: 100%;
-      object-fit: cover;
       display: block;
-      transition: opacity 0.4s ease;
-    }
-
-    .illustration-placeholder {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: var(--primary);
-      font-weight: 600;
-      font-size: 0.95rem;
-      gap: 8px;
-      padding: 12px;
-      text-align: center;
     }
 
     .story-text {
@@ -292,12 +271,18 @@
     }
 
     .library-thumb {
-      width: 68px;
-      height: 68px;
+      width: 76px;
+      height: 54px;
       border-radius: 12px;
-      object-fit: cover;
-      background: #ede9fe;
+      overflow: hidden;
       flex-shrink: 0;
+      border: 1px solid #ede9fe;
+    }
+
+    .library-thumb svg {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
     .library-info {
@@ -351,7 +336,6 @@
 
     <div id="errorBox" class="error-box hidden"></div>
 
-    <!-- מסך 1: הגדרות ההרפתקה -->
     <section id="setupScreen" class="card">
       <div class="form-group">
         <label for="childName">שם הילד/ה (רשות - ישולב בסיפור):</label>
@@ -391,7 +375,6 @@
       <button id="startBtn" class="btn btn-primary">🪄 התחילו את הסיפור!</button>
     </section>
 
-    <!-- מסך 2: קריאת הפרק ובחירת המשך -->
     <section id="storyScreen" class="card hidden">
       <div class="story-header">
         <span class="badge" id="chapterBadge">פרק 1 מתוך 3</span>
@@ -399,15 +382,7 @@
 
       <div id="singleChapterView">
         <h2 class="chapter-title" id="chapterTitle"></h2>
-
-        <div class="illustration-box" id="illustrationBox">
-          <div class="illustration-placeholder" id="imgPlaceholder">
-            <div class="spinner"></div>
-            מצייר את האיור של הפרק... 🎨
-          </div>
-          <img id="chapterImage" alt="איור הפרק" style="opacity: 0;" />
-        </div>
-
+        <div class="illustration-box" id="illustrationBox"></div>
         <div class="story-text" id="storyText"></div>
       </div>
 
@@ -415,7 +390,7 @@
 
       <div id="loader" class="loader hidden">
         <div class="spinner"></div>
-        כותב ומאייר את הפרק הבא...
+        כותב ומאייר את הפרק הבא... 🎨
       </div>
 
       <div id="choicesContainer"></div>
@@ -429,7 +404,6 @@
       </div>
     </section>
 
-    <!-- ספריית סיפורים שמורים -->
     <section id="librarySection" class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <h3 style="margin:0;">📚 הסיפורים השמורים שלנו</h3>
@@ -440,7 +414,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "kids_stories_library_v2";
+    const STORAGE_KEY = "kids_stories_svg_library_v1";
 
     let state = {
       childName: "",
@@ -452,9 +426,237 @@
       isGenerating: false
     };
 
-    function buildIllustrationUrl(promptText, seed) {
-      const styledPrompt = `Cute colorful children storybook illustration, warm lighting, friendly characters, whimsical art style, no text, ${promptText}`;
-      return `https://image.pollinations.ai/prompt/${encodeURIComponent(styledPrompt)}?width=800&height=500&seed=${seed}&nologo=true`;
+    // מחולל איורי SVG וקטוריים צבעוניים ללא צורך ב-API חיצוני
+    function generateChapterSVG(hero, world, chapterNum, totalChapters, mood = "magic") {
+      const uid = `g_${chapterNum}_${Math.floor(Math.random() * 100000)}`;
+      const isFinal = chapterNum >= totalChapters;
+      const heroX = 240 + ((chapterNum - 1) * 90) % 280;
+
+      // זיהוי עולם הסיפור
+      let worldType = "candy";
+      if (world.includes("טירה") || world.includes("שמיים") || world.includes("עננ")) worldType = "sky";
+      else if (world.includes("ים") || world.includes("אוקיינוס") || world.includes("מים")) worldType = "ocean";
+      else if (world.includes("חלל") || world.includes("כוכב") || world.includes("ירח")) worldType = "space";
+      else if (!world.includes("ממתק") && !world.includes("יער")) worldType = "custom";
+
+      // זיהוי גיבור/ה
+      let heroSvg = "";
+      if (hero.includes("נסיכה") || hero.includes("מלכה") || hero.includes("פיה")) {
+        heroSvg = `
+          <g transform="translate(${heroX}, 235)">
+            <ellipse cx="0" cy="72" rx="34" ry="8" fill="rgba(0,0,0,0.12)" />
+            <path d="M-28 68 L-14 15 L14 15 L28 68 Z" fill="#ec4899" />
+            <path d="M-20 68 L-8 25 L8 25 L20 68 Z" fill="#f472b6" />
+            <circle cx="0" cy="-2" r="18" fill="#fde68a" />
+            <path d="M-18 -6 Q0 -26 18 -6" fill="#92400e" />
+            <polygon points="-12,-18 -6,-30 0,-20 6,-30 12,-18" fill="#fbbf24" stroke="#d97706" stroke-width="1.5"/>
+            <circle cx="-6" cy="-3" r="2.2" fill="#1f2937" />
+            <circle cx="6" cy="-3" r="2.2" fill="#1f2937" />
+            <path d="M-5 5 Q0 10 5 5" stroke="#be185d" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <line x1="22" y1="26" x2="42" y2="8" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+            <polygon points="42,0 44,6 50,8 44,10 42,16 40,10 34,8 40,6" fill="#fef08a"/>
+          </g>`;
+      } else if (hero.includes("אסטרונאוט") || hero.includes("חלל")) {
+        heroSvg = `
+          <g transform="translate(${heroX}, 230)">
+            <ellipse cx="0" cy="76" rx="32" ry="8" fill="rgba(0,0,0,0.15)" />
+            <rect x="-20" y="14" width="40" height="44" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+            <rect x="-12" y="54" width="10" height="18" rx="4" fill="#e2e8f0" />
+            <rect x="2" y="54" width="10" height="18" rx="4" fill="#e2e8f0" />
+            <circle cx="0" cy="-4" r="22" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5"/>
+            <circle cx="0" cy="-4" r="15" fill="#38bdf8" opacity="0.85"/>
+            <circle cx="-5" cy="-6" r="2.2" fill="#0f172a" />
+            <circle cx="5" cy="-6" r="2.2" fill="#0f172a" />
+            <path d="M-4 2 Q0 6 4 2" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <rect x="-10" y="24" width="20" height="12" rx="3" fill="#f59e0b" />
+          </g>`;
+      } else if (hero.includes("דינוזאור")) {
+        heroSvg = `
+          <g transform="translate(${heroX}, 235)">
+            <ellipse cx="0" cy="72" rx="38" ry="8" fill="rgba(0,0,0,0.12)" />
+            <path d="M-38 55 Q-20 45 -12 30" stroke="#10b981" stroke-width="14" stroke-linecap="round" fill="none"/>
+            <ellipse cx="0" cy="36" rx="26" ry="30" fill="#10b981" />
+            <ellipse cx="4" cy="38" rx="16" ry="20" fill="#a7f3d0" />
+            <circle cx="8" cy="2" r="20" fill="#10b981" />
+            <polygon points="-14,-8 -22,-2 -12,4" fill="#f59e0b" />
+            <polygon points="-16,8 -25,14 -14,20" fill="#f59e0b" />
+            <polygon points="-16,24 -25,30 -14,36" fill="#f59e0b" />
+            <circle cx="14" cy="-2" r="3" fill="#1f2937" />
+            <circle cx="15" cy="-3" r="1" fill="#ffffff" />
+            <path d="M8 8 Q15 14 22 7" stroke="#065f46" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          </g>`;
+      } else if (hero.includes("חתול")) {
+        heroSvg = `
+          <g transform="translate(${heroX}, 232)">
+            <ellipse cx="0" cy="74" rx="30" ry="8" fill="rgba(0,0,0,0.12)" />
+            <path d="M-18 16 Q-42 0 -34 26 Q-22 30 -16 24" fill="#fef08a" stroke="#f59e0b" stroke-width="1.5"/>
+            <path d="M18 16 Q42 0 34 26 Q22 30 16 24" fill="#fef08a" stroke="#f59e0b" stroke-width="1.5"/>
+            <ellipse cx="0" cy="36" rx="22" ry="28" fill="#fb923c" />
+            <circle cx="0" cy="2" r="19" fill="#fb923c" />
+            <polygon points="-16,-10 -12,-28 -2,-14" fill="#fb923c" />
+            <polygon points="16,-10 12,-28 2,-14" fill="#fb923c" />
+            <circle cx="-6" cy="0" r="2.5" fill="#1f2937" />
+            <circle cx="6" cy="0" r="2.5" fill="#1f2937" />
+            <polygon points="-3,5 3,5 0,9" fill="#ec4899" />
+            <path d="M-6 11 Q0 15 6 11" stroke="#7c2d12" stroke-width="1.8" fill="none"/>
+          </g>`;
+      } else {
+        // גיבור מותאם אישית - כוכב הרפתקן מחייך
+        heroSvg = `
+          <g transform="translate(${heroX}, 235)">
+            <ellipse cx="0" cy="72" rx="32" ry="8" fill="rgba(0,0,0,0.12)" />
+            <polygon points="0,-28 11,-6 35,-3 17,14 22,38 0,26 -22,38 -17,14 -35,-3 -11,-6" fill="#fbbf24" stroke="#f59e0b" stroke-width="2.5"/>
+            <circle cx="-7" cy="4" r="2.8" fill="#1f2937" />
+            <circle cx="7" cy="4" r="2.8" fill="#1f2937" />
+            <path d="M-7 13 Q0 20 7 13" stroke="#b45309" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </g>`;
+      }
+
+      // רקע לפי עולם הסיפור
+      let backgroundSvg = "";
+      if (worldType === "candy") {
+        backgroundSvg = `
+          <defs>
+            <linearGradient id="${uid}_bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fbcfe8" />
+              <stop offset="65%" stop-color="#fef3c7" />
+              <stop offset="100%" stop-color="#a7f3d0" />
+            </linearGradient>
+          </defs>
+          <rect width="800" height="360" fill="url(#${uid}_bg)" />
+          <circle cx="110" cy="70" r="36" fill="#fde047" opacity="0.9" />
+          <path d="M0 285 Q200 245 400 285 T800 275 L800 360 L0 360 Z" fill="#6ee7b7" />
+          <path d="M0 305 Q250 270 500 305 T800 295 L800 360 L0 360 Z" fill="#34d399" />
+          <!-- סוכריות על מקל -->
+          <rect x="115" y="195" width="8" height="90" rx="4" fill="#ffffff" />
+          <circle cx="119" cy="180" r="30" fill="#ec4899" />
+          <circle cx="119" cy="180" r="19" fill="#fbcfe8" />
+          <circle cx="119" cy="180" r="9" fill="#f43f5e" />
+          <rect x="655" y="185" width="8" height="95" rx="4" fill="#ffffff" />
+          <circle cx="659" cy="170" r="34" fill="#8b5cf6" />
+          <circle cx="659" cy="170" r="21" fill="#ddd6fe" />
+          <circle cx="659" cy="170" r="10" fill="#7c3aed" />
+          <!-- עננים מתוקים -->
+          <g fill="#ffffff" opacity="0.85">
+            <circle cx="320" cy="75" r="24"/><circle cx="348" cy="70" r="30"/><circle cx="378" cy="76" r="22"/>
+            <circle cx="560" cy="60" r="20"/><circle cx="585" cy="56" r="25"/><circle cx="610" cy="62" r="18"/>
+          </g>`;
+      } else if (worldType === "sky") {
+        backgroundSvg = `
+          <defs>
+            <linearGradient id="${uid}_bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7dd3fc" />
+              <stop offset="60%" stop-color="#e0f2fe" />
+              <stop offset="100%" stop-color="#f3e8ff" />
+            </linearGradient>
+          </defs>
+          <rect width="800" height="360" fill="url(#${uid}_bg)" />
+          <!-- קשת בענן -->
+          <path d="M120 310 A280 240 0 0 1 680 310" fill="none" stroke="#f43f5e" stroke-width="12" opacity="0.5"/>
+          <path d="M132 310 A268 228 0 0 1 668 310" fill="none" stroke="#fbbf24" stroke-width="12" opacity="0.5"/>
+          <path d="M144 310 A256 216 0 0 1 656 310" fill="none" stroke="#34d399" stroke-width="12" opacity="0.5"/>
+          <path d="M156 310 A244 204 0 0 1 644 310" fill="none" stroke="#60a5fa" stroke-width="12" opacity="0.5"/>
+          <!-- טירה בשמיים -->
+          <g transform="translate(550, 115)">
+            <rect x="20" y="60" width="90" height="90" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+            <rect x="5" y="35" width="28" height="115" fill="#e2e8f0" />
+            <polygon points="5,35 19,5 33,35" fill="#ec4899" />
+            <rect x="97" y="35" width="28" height="115" fill="#e2e8f0" />
+            <polygon points="97,35 111,5 125,35" fill="#ec4899" />
+            <polygon points="45,60 65,25 85,60" fill="#8b5cf6" />
+            <path d="M52 150 L52 115 A13 13 0 0 1 78 115 L78 150 Z" fill="#7c3aed" />
+          </g>
+          <!-- רצפת עננים -->
+          <g fill="#ffffff">
+            <circle cx="80" cy="320" r="65"/><circle cx="200" cy="315" r="75"/><circle cx="340" cy="325" r="70"/>
+            <circle cx="480" cy="315" r="75"/><circle cx="620" cy="320" r="75"/><circle cx="740" cy="315" r="65"/>
+          </g>`;
+      } else if (worldType === "ocean") {
+        backgroundSvg = `
+          <defs>
+            <linearGradient id="${uid}_bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="65%" stop-color="#0284c7" />
+              <stop offset="100%" stop-color="#1e3a8a" />
+            </linearGradient>
+          </defs>
+          <rect width="800" height="360" fill="url(#${uid}_bg)" />
+          <path d="M0 305 Q200 280 400 305 T800 300 L800 360 L0 360 Z" fill="#fde68a" />
+          <!-- בועות ודגים -->
+          <g fill="#bae6fd" opacity="0.55">
+            <circle cx="140" cy="110" r="10"/><circle cx="165" cy="75" r="15"/><circle cx="620" cy="95" r="12"/><circle cx="650" cy="60" r="8"/>
+          </g>
+          <g transform="translate(130, 175)">
+            <ellipse cx="0" cy="0" rx="22" ry="13" fill="#fb923c" />
+            <polygon points="-18,0 -32,-10 -32,10" fill="#f97316" />
+            <circle cx="10" cy="-3" r="2.5" fill="#1f2937" />
+          </g>
+          <g transform="translate(640, 150)">
+            <ellipse cx="0" cy="0" rx="20" ry="12" fill="#facc15" />
+            <polygon points="18,0 30,-9 30,9" fill="#eab308" />
+            <circle cx="-9" cy="-3" r="2.5" fill="#1f2937" />
+          </g>
+          <!-- אלמוגים -->
+          <path d="M70 305 Q60 260 80 245 M70 280 Q95 265 92 250" stroke="#f43f5e" stroke-width="10" stroke-linecap="round" fill="none"/>
+          <path d="M720 305 Q710 255 730 240 M720 275 Q695 260 700 242" stroke="#a855f7" stroke-width="10" stroke-linecap="round" fill="none"/>`;
+      } else if (worldType === "space") {
+        backgroundSvg = `
+          <defs>
+            <linearGradient id="${uid}_bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1e1b4b" />
+              <stop offset="55%" stop-color="#312e81" />
+              <stop offset="100%" stop-color="#581c87" />
+            </linearGradient>
+          </defs>
+          <rect width="800" height="360" fill="url(#${uid}_bg)" />
+          <!-- כוכבים מנצנצים -->
+          <g fill="#fef08a">
+            <circle cx="90" cy="60" r="3"/><circle cx="210" cy="45" r="4"/><circle cx="360" cy="80" r="2.5"/>
+            <circle cx="510" cy="40" r="3.5"/><circle cx="710" cy="75" r="3"/><circle cx="150" cy="140" r="2.5"/>
+          </g>
+          <!-- כוכב לכת עם טבעת -->
+          <g transform="translate(630, 105) rotate(-18)">
+            <circle cx="0" cy="0" r="38" fill="#f472b6" />
+            <ellipse cx="0" cy="0" rx="68" ry="14" fill="none" stroke="#fde047" stroke-width="6" opacity="0.85"/>
+          </g>
+          <!-- קרקע ירח צבעונית -->
+          <path d="M0 300 Q400 250 800 300 L800 360 L0 360 Z" fill="#c084fc" />
+          <ellipse cx="160" cy="322" rx="32" ry="9" fill="#a855f7" />
+          <ellipse cx="620" cy="318" rx="40" ry="11" fill="#a855f7" />`;
+      } else {
+        // עולם הרפתקה קסום כללי (לעולם מותאם אישית)
+        backgroundSvg = `
+          <defs>
+            <linearGradient id="${uid}_bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ddd6fe" />
+              <stop offset="60%" stop-color="#fae8ff" />
+              <stop offset="100%" stop-color="#bbf7d0" />
+            </linearGradient>
+          </defs>
+          <rect width="800" height="360" fill="url(#${uid}_bg)" />
+          <circle cx="670" cy="75" r="38" fill="#fde047" />
+          <path d="M0 290 Q260 250 520 290 T800 280 L800 360 L0 360 Z" fill="#4ade80" />
+          <g fill="#ffffff" opacity="0.8">
+            <circle cx="160" cy="75" r="25"/><circle cx="190" cy="70" r="32"/><circle cx="222" cy="76" r="24"/>
+          </g>`;
+      }
+
+      // אלמנט חגיגי בפרק הסיום
+      const celebrationSvg = isFinal
+        ? `<g fill="#fbbf24" opacity="0.9">
+             <polygon points="400,28 406,44 422,44 409,54 414,70 400,60 386,70 391,54 378,44 394,44" />
+             <circle cx="290" cy="55" r="5" fill="#ec4899"/>
+             <circle cx="510" cy="55" r="5" fill="#38bdf8"/>
+             <circle cx="330" cy="38" r="4" fill="#10b981"/>
+             <circle cx="470" cy="38" r="4" fill="#f59e0b"/>
+           </g>`
+        : "";
+
+      return `<svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="איור פרק ${chapterNum}">
+        ${backgroundSvg}
+        ${celebrationSvg}
+        ${heroSvg}
+      </svg>`;
     }
 
     function setupChipGroup(containerId, stateKey, customInputId = null) {
@@ -533,16 +735,21 @@
           throw new Error(data.error || "שגיאה בקבלת הסיפור");
         }
 
-        const seed = Math.floor(Math.random() * 1000000);
-        const imageUrl = buildIllustrationUrl(data.imagePrompt || state.world, seed);
+        const svgMarkup = generateChapterSVG(
+          state.hero,
+          state.world,
+          state.currentChapter,
+          state.totalChapters,
+          data.sceneMood || "magic"
+        );
 
         state.chapters.push({
           chapterTitle: data.chapterTitle,
           storyText: data.storyText,
-          imageUrl
+          svgMarkup
         });
 
-        renderChapter(data, imageUrl);
+        renderChapter(data, svgMarkup);
 
         if (state.currentChapter >= state.totalChapters) {
           saveStoryToLibrary();
@@ -556,7 +763,7 @@
       }
     }
 
-    function renderChapter(data, imageUrl) {
+    function renderChapter(data, svgMarkup) {
       document.getElementById("setupScreen").classList.add("hidden");
       document.getElementById("storyScreen").classList.remove("hidden");
       document.getElementById("singleChapterView").classList.remove("hidden");
@@ -565,24 +772,8 @@
       document.getElementById("chapterBadge").textContent =
         `פרק ${state.currentChapter} מתוך ${state.totalChapters}`;
       document.getElementById("chapterTitle").textContent = data.chapterTitle;
+      document.getElementById("illustrationBox").innerHTML = svgMarkup;
       document.getElementById("storyText").textContent = data.storyText;
-
-      const img = document.getElementById("chapterImage");
-      const placeholder = document.getElementById("imgPlaceholder");
-      img.style.opacity = "0";
-      placeholder.classList.remove("hidden");
-      placeholder.innerHTML = `<div class="spinner"></div>מצייר את האיור של הפרק... 🎨`;
-
-      img.onload = () => {
-        placeholder.classList.add("hidden");
-        img.style.opacity = "1";
-      };
-
-      img.onerror = () => {
-        placeholder.innerHTML = `✨ הרפתקה קסומה בדרך! ✨`;
-      };
-
-      img.src = imageUrl;
 
       const choicesContainer = document.getElementById("choicesContainer");
       const endActions = document.getElementById("endActions");
@@ -678,10 +869,10 @@
         div.className = "library-item";
 
         const title = item.chapters[0]?.chapterTitle || item.hero;
-        const thumbUrl = item.chapters[0]?.imageUrl || "";
+        const thumbSvg = item.chapters[0]?.svgMarkup || "";
 
         div.innerHTML = `
-          ${thumbUrl ? `<img class="library-thumb" src="${thumbUrl}" alt="תמונה ממוזערת" />` : ""}
+          ${thumbSvg ? `<div class="library-thumb">${thumbSvg}</div>` : ""}
           <div class="library-info">
             <h4>📖 ${title}</h4>
             <div class="library-meta">${item.date} • ${item.hero} • ${item.world}</div>
@@ -704,11 +895,7 @@
               (ch, idx) => `
               <div class="full-chapter-block">
                 <h2 class="chapter-title">פרק ${idx + 1}: ${ch.chapterTitle}</h2>
-                ${
-                  ch.imageUrl
-                    ? `<div class="illustration-box"><img src="${ch.imageUrl}" alt="איור פרק ${idx + 1}" /></div>`
-                    : ""
-                }
+                ${ch.svgMarkup ? `<div class="illustration-box">${ch.svgMarkup}</div>` : ""}
                 <div class="story-text">${ch.storyText}</div>
               </div>
             `
